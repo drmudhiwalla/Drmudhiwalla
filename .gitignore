@@ -4,3 +4,4 @@ node_modules/
 gym-mvp/.next/
 .gym-mvp/node_modules/
 gym-mvp/node_modules/
+/env
