@@ -1,4 +1,4 @@
-/* ASAF site-wide footer + contact modal
+﻿/* ASAF site-wide footer + contact modal
    Injects the same footer used on index.html into every page.
    Loaded via <script src="site-footer.js"></script> (adjust the src for
    pages inside subfolders, e.g. page/index.html).                        */
@@ -29,6 +29,9 @@
     '                    </p>',
     '                    <p class="footer-corporate-inline footer-corporate-muted">CIN: U86201DL2025PTC451980</p>',
     '                    <p class="footer-corporate-inline footer-corporate-muted">GST: 07AALCD8789M1ZL</p>',
+    '                    <div class="footer-map">',
+    '                        <iframe title="DrMudhiwalla office location" src="https://maps.google.com/maps?q=DrMudhiwalla%20HealthTech%20Pvt%20Ltd%2C%20Azadpur%2C%20Delhi&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>',
+    '                    </div>',
     '                </div>',
     '            </div>',
     '            <div class="footer-columns">',
