@@ -102,34 +102,6 @@
         .card[data-state="error"] .status { background: #f1f5f9; color: #334155; }
         .card[data-state="error"] .status-icon { background: #64748b; }
 
-        dl {
-            padding: 8px 24px;
-        }
-
-        .row {
-            padding: 14px 0;
-        }
-
-        .row + .row {
-            border-top: 1px solid #e2e8f0;
-        }
-
-        dt {
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #64748b;
-            margin-bottom: 2px;
-        }
-
-        dd {
-            font-size: 1rem;
-            font-weight: 500;
-            color: #0f172a;
-            overflow-wrap: anywhere;
-        }
-
         .note {
             background: #f8fafc;
             border-top: 1px solid #e2e8f0;
@@ -171,32 +143,8 @@
             <p id="statusText">Please wait a moment.</p>
         </div>
 
-        <dl id="details" hidden>
-            <div class="row">
-                <dt>Name</dt>
-                <dd id="name"></dd>
-            </div>
-            <div class="row">
-                <dt>Designation</dt>
-                <dd id="designation"></dd>
-            </div>
-            <div class="row">
-                <dt>Employee ID</dt>
-                <dd id="employeeId"></dd>
-            </div>
-            <div class="row">
-                <dt>Date of joining</dt>
-                <dd id="joiningDate"></dd>
-            </div>
-            <div class="row" id="leavingRow" hidden>
-                <dt>Last working date</dt>
-                <dd id="leavingDate"></dd>
-            </div>
-        </dl>
-
         <div class="note">
-            Check that these details match the ID card or letter you scanned. A genuine verification page is
-            always on <strong>drmudhiwalla.com</strong>.<br>
+            A genuine verification page is always on <strong>drmudhiwalla.com</strong>.<br>
             Questions? Write to <a href="mailto:sanjeet@drmudhiwalla.com">sanjeet@drmudhiwalla.com</a>
         </div>
     </main>
@@ -249,21 +197,10 @@
                 }
 
                 if (data.statusOf(emp) === 'active') {
-                    show('verified', '\u2713', 'Verified employee', 'Currently working with ' + company + '.');
+                    show('verified', '\u2713', 'Verified', 'Currently working with ' + company + '.');
                 } else {
                     show('former', '!', 'Former employee', 'No longer working with ' + company + '.');
-                    var leaving = data.formatDate(emp.leavingDate);
-                    if (leaving) {
-                        byId('leavingDate').textContent = leaving;
-                        byId('leavingRow').hidden = false;
-                    }
                 }
-
-                byId('name').textContent = data.text(emp.name);
-                byId('designation').textContent = data.text(emp.designation);
-                byId('employeeId').textContent = data.text(emp.employeeId);
-                byId('joiningDate').textContent = data.formatDate(emp.joiningDate) || data.text(emp.joiningDate);
-                byId('details').hidden = false;
             }).catch(function () {
                 // a loading problem is not the same as a fake card, so say so
                 show('error', '?', 'Could not check right now',
