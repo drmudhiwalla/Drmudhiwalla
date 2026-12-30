@@ -4,7 +4,8 @@
   'use strict';
 
   var DATA_URL = 'data/employees.json';
-  var REQUIRED = ['id', 'employeeId', 'name', 'designation', 'joiningDate'];
+  // designation, joiningDate, status and leavingDate are optional
+  var REQUIRED = ['id', 'employeeId', 'name'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 

@@ -328,7 +328,8 @@
                 };
 
                 byId('name').textContent = data.text(emp.name);
-                byId('meta').textContent = data.text(emp.designation) + ' \u00b7 ' + data.text(emp.employeeId);
+                byId('meta').textContent = [data.text(emp.designation), data.text(emp.employeeId)]
+                    .filter(Boolean).join(' \u00b7 ');
                 byId('formerWarning').hidden = data.statusOf(emp) !== 'former';
                 byId('url').textContent = url;
                 byId('previewLink').href = 'verify.html?id=' + encodeURIComponent(code);
