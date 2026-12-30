@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Not linked from anywhere on the site. Keep it out of the menu, footer, sitemap and robots.txt. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Employee QR Generator - DrMudhiwalla</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #1e293b;
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(rgba(53, 174, 244, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(53, 174, 244, 0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            min-height: 100vh;
+            padding: 32px 16px;
+        }
+
+        .wrap {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 span {
+            color: #35AEF4;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(100, 120, 160, 0.15);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            font-family: inherit;
+            font-size: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            border-radius: 10px;
+            padding: 11px 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #35AEF4;
+            box-shadow: 0 0 0 3px rgba(53, 174, 244, 0.18);
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+            background: #35AEF4;
+            border: 2px solid #35AEF4;
+            border-radius: 50px;
+            padding: 10px 22px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #0284c7;
+            border-color: #0284c7;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #0284c7;
+        }
+
+        .btn-outline:hover {
+            color: #fff;
+        }
+
+        .message {
+            font-size: 0.82rem;
+            line-height: 1.6;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-top: 14px;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .message ul {
+            padding-left: 18px;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .result h2 {
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+
+        .result .meta {
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .result canvas {
+            display: block;
+            width: 240px;
+            height: 240px;
+            margin: 16px auto 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .url {
+            font-size: 0.72rem;
+            color: #64748b;
+            overflow-wrap: anywhere;
+            margin-bottom: 16px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .preview-link {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 0.8rem;
+            color: #0284c7;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>Employee <span>QR Generator</span></h1>
+
+        <div class="card">
+            <form id="form">
+                <label for="employeeId">Employee ID</label>
+                <div class="input-row">
+                    <input type="text" id="employeeId" placeholder="e.g. DMH-001" autocomplete="off" required>
+                    <button type="submit" class="btn" id="generateBtn" disabled>Generate</button>
+                </div>
+            </form>
+            <div class="message error" id="error" role="alert" hidden></div>
+            <div class="message warning" id="problems" hidden></div>
+        </div>
+
+        <div class="card result" id="result" hidden>
+            <h2 id="name"></h2>
+            <p class="meta" id="meta"></p>
+            <div class="message warning" id="formerWarning" hidden>
+                This person is marked as a former employee. Scanning the QR will show that.
+            </div>
+            <canvas id="canvas" role="img" aria-label="Verification QR code"></canvas>
+            <p class="url" id="url"></p>
+            <div class="actions">
+                <button type="button" class="btn" id="downloadPng">Download PNG</button>
+                <button type="button" class="btn btn-outline" id="downloadSvg">Download SVG</button>
+            </div>
+            <a class="preview-link" id="previewLink" target="_blank" rel="noopener">Preview the verification page
+                &rarr;</a>
+        </div>
+    </div>
+
+    <script src="vendor/qrcode-generator.js"></script>
+    <script src="employee-data.js"></script>
+    <script>
+        (function () {
+            // Printed into every QR code. It is always the live site, even when this
+            // page is opened on your own computer, so a printed card never points to localhost.
+            var VERIFY_URL = 'https://www.drmudhiwalla.com/verify.html?id=';
+            var QUIET_ZONE = 4;   // blank margin around the code, in modules; scanners need it
+            var PNG_SIZE = 1200;  // minimum width in pixels, sharp enough for print
+
+            var data = window.EmployeeData;
+            var employees = [];
+            var current = null;   // { qr, fileName }
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function showError(message) {
+                byId('error').textContent = message;
+                byId('error').hidden = !message;
+            }
+
+            function drawCanvas(qr) {
+                var count = qr.getModuleCount();
+                var total = count + QUIET_ZONE * 2;
+                var cell = Math.ceil(PNG_SIZE / total);  // whole pixels keep the edges crisp
+                var canvas = byId('canvas');
+                canvas.width = canvas.height = cell * total;
+
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#000';
+                for (var row = 0; row < count; row++) {
+                    for (var col = 0; col < count; col++) {
+                        if (qr.isDark(row, col)) {
+                            ctx.fillRect((col + QUIET_ZONE) * cell, (row + QUIET_ZONE) * cell, cell, cell);
+                        }
+                    }
+                }
+            }
+
+            function toSvg(qr) {
+                var count = qr.getModuleCount();
+                var total = count + QUIET_ZONE * 2;
+                var path = '';
+                for (var row = 0; row < count; row++) {
+                    for (var col = 0; col < count; col++) {
+                        if (qr.isDark(row, col)) {
+                            path += 'M' + (col + QUIET_ZONE) + ' ' + (row + QUIET_ZONE) + 'h1v1h-1z';
+                        }
+                    }
+                }
+                return '<svg xmlns="http://www.w3.org/2000/svg" width="' + PNG_SIZE + '" height="' + PNG_SIZE +
+                    '" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges">' +
+                    '<rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + path + '"/></svg>';
+            }
+
+            function download(blob, fileName) {
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+            }
+
+            function generate(typed) {
+                current = null;
+                byId('result').hidden = true;
+                showError('');
+
+                var wanted = typed.trim().toLowerCase();
+                var matches = employees.filter(function (emp) {
+                    return data.text(emp.employeeId).toLowerCase() === wanted;
+                });
+
+                if (!matches.length) {
+                    showError('No employee with ID "' + typed.trim() + '" in data/employees.json.');
+                    return;
+                }
+                if (matches.length > 1) {
+                    showError('Two employees share this ID. Fix data/employees.json first.');
+                    return;
+                }
+
+                var emp = matches[0];
+                var code = data.text(emp.id);
+                var sharesCode = employees.filter(function (other) {
+                    return data.text(other.id) === code;
+                }).length > 1;
+
+                if (!data.isComplete(emp) || data.statusOf(emp) === 'invalid' || sharesCode) {
+                    showError('This record has a mistake, so its QR would show "Not verified". Fix it first.');
+                    return;
+                }
+
+                var url = VERIFY_URL + encodeURIComponent(code);
+                var qr = qrcode(0, 'Q');  // Q: still scans with about a quarter of the code damaged
+                qr.addData(url);
+                qr.make();
+                drawCanvas(qr);
+
+                current = {
+                    qr: qr,
+                    fileName: data.text(emp.employeeId).replace(/[^A-Za-z0-9_-]+/g, '-') + '-verification-qr'
+                };
+
+                byId('name').textContent = data.text(emp.name);
+                byId('meta').textContent = data.text(emp.designation) + ' \u00b7 ' + data.text(emp.employeeId);
+                byId('formerWarning').hidden = data.statusOf(emp) !== 'former';
+                byId('url').textContent = url;
+                byId('previewLink').href = 'verify.html?id=' + encodeURIComponent(code);
+                byId('result').hidden = false;
+            }
+
+            byId('form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                generate(byId('employeeId').value);
+            });
+
+            // an old QR must not stay on screen once the ID in the box is changed
+            byId('employeeId').addEventListener('input', function () {
+                current = null;
+                byId('result').hidden = true;
+                showError('');
+            });
+
+            byId('downloadPng').addEventListener('click', function () {
+                if (!current) return;
+                var fileName = current.fileName + '.png';
+                byId('canvas').toBlob(function (blob) { download(blob, fileName); }, 'image/png');
+            });
+
+            byId('downloadSvg').addEventListener('click', function () {
+                if (!current) return;
+                download(new Blob([toSvg(current.qr)], { type: 'image/svg+xml' }), current.fileName + '.svg');
+            });
+
+            data.load().then(function (list) {
+                employees = list;
+                byId('generateBtn').disabled = false;
+
+                var problems = data.findProblems(list);
+                if (problems.length) {
+                    var ul = document.createElement('ul');
+                    problems.forEach(function (problem) {
+                        var li = document.createElement('li');
+                        li.textContent = problem;
+                        ul.appendChild(li);
+                    });
+                    byId('problems').textContent = 'Please fix these in data/employees.json:';
+                    byId('problems').appendChild(ul);
+                    byId('problems').hidden = false;
+                }
+            }).catch(function (err) {
+                // the usual cause is a missing comma or quote after a manual edit
+                showError('Employee data could not be read: ' + err.message);
+            });
+        })();
+    </script>
+</body>
+
+</html>

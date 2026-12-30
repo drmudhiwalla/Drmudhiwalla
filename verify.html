@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Employee Verification - DrMudhiwalla HealthTech</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #1e293b;
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(rgba(53, 174, 244, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(53, 174, 244, 0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 28px 16px;
+        }
+
+        .logo {
+            text-decoration: none;
+            color: #35AEF4;
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .logo-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .logo-subtitle {
+            font-size: 0.8rem;
+            margin-top: -5px;
+        }
+
+        .pvt-ltd {
+            font-size: 0.55rem;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(100, 120, 160, 0.18);
+            overflow: hidden;
+        }
+
+        .status {
+            text-align: center;
+            padding: 28px 24px 24px;
+        }
+
+        .status-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .status h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .status p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .card[data-state="loading"] .status { background: #f1f5f9; color: #475569; }
+        .card[data-state="loading"] .status-icon { background: #94a3b8; }
+        .card[data-state="verified"] .status { background: #dcfce7; color: #166534; }
+        .card[data-state="verified"] .status-icon { background: #16a34a; }
+        .card[data-state="former"] .status { background: #fef3c7; color: #92400e; }
+        .card[data-state="former"] .status-icon { background: #d97706; }
+        .card[data-state="invalid"] .status { background: #fee2e2; color: #991b1b; }
+        .card[data-state="invalid"] .status-icon { background: #dc2626; }
+        .card[data-state="error"] .status { background: #f1f5f9; color: #334155; }
+        .card[data-state="error"] .status-icon { background: #64748b; }
+
+        dl {
+            padding: 8px 24px;
+        }
+
+        .row {
+            padding: 14px 0;
+        }
+
+        .row + .row {
+            border-top: 1px solid #e2e8f0;
+        }
+
+        dt {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+
+        dd {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .note {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: #475569;
+            text-align: center;
+        }
+
+        a {
+            color: #0284c7;
+        }
+
+        .company {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.72rem;
+            line-height: 1.8;
+            color: #64748b;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="index.html" class="logo">
+        <div class="logo-title">DrMudhiwalla</div>
+        <div class="logo-subtitle">HealthTech <span class="pvt-ltd">Pvt Ltd</span></div>
+    </a>
+
+    <main class="card" id="card" data-state="loading">
+        <div class="status" role="status" aria-live="polite">
+            <div class="status-icon" id="statusIcon" aria-hidden="true">&hellip;</div>
+            <h1 id="statusTitle">Checking our records</h1>
+            <p id="statusText">Please wait a moment.</p>
+        </div>
+
+        <dl id="details" hidden>
+            <div class="row">
+                <dt>Name</dt>
+                <dd id="name"></dd>
+            </div>
+            <div class="row">
+                <dt>Designation</dt>
+                <dd id="designation"></dd>
+            </div>
+            <div class="row">
+                <dt>Employee ID</dt>
+                <dd id="employeeId"></dd>
+            </div>
+            <div class="row">
+                <dt>Date of joining</dt>
+                <dd id="joiningDate"></dd>
+            </div>
+            <div class="row" id="leavingRow" hidden>
+                <dt>Last working date</dt>
+                <dd id="leavingDate"></dd>
+            </div>
+        </dl>
+
+        <div class="note">
+            Check that these details match the ID card or letter you scanned. A genuine verification page is
+            always on <strong>drmudhiwalla.com</strong>.<br>
+            Questions? Write to <a href="mailto:sanjeet@drmudhiwalla.com">sanjeet@drmudhiwalla.com</a>
+        </div>
+    </main>
+
+    <noscript>
+        <p class="company">Please enable JavaScript to verify this employee.</p>
+    </noscript>
+
+    <p class="company">
+        DrMudhiwalla HealthTech Pvt Ltd<br>
+        CIN: U86201DL2025PTC451980<br>
+        <a href="index.html">drmudhiwalla.com</a>
+    </p>
+
+    <script src="employee-data.js"></script>
+    <script>
+        (function () {
+            var data = window.EmployeeData;
+            var company = 'DrMudhiwalla HealthTech Pvt Ltd';
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function show(state, icon, title, message) {
+                byId('card').dataset.state = state;
+                byId('statusIcon').textContent = icon;
+                byId('statusTitle').textContent = title;
+                byId('statusText').textContent = message;
+            }
+
+            function showNotVerified() {
+                show('invalid', '\u2715', 'Not verified',
+                    'This code does not match any employee record of ' + company + '.');
+            }
+
+            var code = (new URLSearchParams(window.location.search).get('id') || '').trim();
+            if (!code) {
+                showNotVerified();
+                return;
+            }
+
+            data.load().then(function (list) {
+                var matches = list.filter(function (emp) { return data.text(emp.id) === code; });
+                var emp = matches[0];
+
+                if (matches.length !== 1 || !data.isComplete(emp) || data.statusOf(emp) === 'invalid') {
+                    showNotVerified();
+                    return;
+                }
+
+                if (data.statusOf(emp) === 'active') {
+                    show('verified', '\u2713', 'Verified employee', 'Currently working with ' + company + '.');
+                } else {
+                    show('former', '!', 'Former employee', 'No longer working with ' + company + '.');
+                    var leaving = data.formatDate(emp.leavingDate);
+                    if (leaving) {
+                        byId('leavingDate').textContent = leaving;
+                        byId('leavingRow').hidden = false;
+                    }
+                }
+
+                byId('name').textContent = data.text(emp.name);
+                byId('designation').textContent = data.text(emp.designation);
+                byId('employeeId').textContent = data.text(emp.employeeId);
+                byId('joiningDate').textContent = data.formatDate(emp.joiningDate) || data.text(emp.joiningDate);
+                byId('details').hidden = false;
+            }).catch(function () {
+                // a loading problem is not the same as a fake card, so say so
+                show('error', '?', 'Could not check right now',
+                    'Our records could not be loaded. Please check your connection and reload this page.');
+            });
+        })();
+    </script>
+</body>
+
+</html>
